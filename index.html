@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Be My Friend? 🐻</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            padding: 20px;
+        }
+
+        .container {
+            text-align: center;
+            background: white;
+            padding: 50px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 500px;
+            width: 100%;
+            position: relative;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 30px 20px;
+            }
+            
+            h1 {
+                font-size: 2em;
+            }
+            
+            .bear {
+                font-size: 80px;
+            }
+            
+            .question {
+                font-size: 1.2em;
+            }
+            
+            button {
+                padding: 12px 30px;
+                font-size: 1em;
+            }
+            
+            .buttons {
+                gap: 15px;
+            }
+            
+            .friendship-band {
+                width: 150px;
+            }
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        h1 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 2.5em;
+        }
+
+        .bear {
+            font-size: 100px;
+            margin: 20px 0;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .question {
+            font-size: 1.5em;
+            color: #333;
+            margin: 30px 0;
+        }
+
+        .buttons-container {
+            position: relative;
+            min-height: 100px;
+            margin-top: 30px;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 30px;
+            justify-content: center;
+        }
+
+        button {
+            padding: 15px 40px;
+            font-size: 1.2em;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: transform 0.2s;
+        }
+
+        button:active {
+            transform: scale(0.95);
+        }
+
+        #yesBtn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        #yesBtn:hover {
+            transform: scale(1.05);
+        }
+
+        #noBtn {
+            background: #ff6b6b;
+            color: white;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .friendship-band {
+            width: 200px;
+            height: 20px;
+            background: repeating-linear-gradient(
+                90deg,
+                #ff6b6b 0px,
+                #ff6b6b 20px,
+                #4ecdc4 20px,
+                #4ecdc4 40px,
+                #ffe66d 40px,
+                #ffe66d 60px,
+                #95e1d3 60px,
+                #95e1d3 80px
+            );
+            margin: 30px auto;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            animation: slideIn 1s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(-100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .thank-you {
+            font-size: 1.3em;
+            color: #667eea;
+            margin: 20px 0;
+            animation: fadeIn 1s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .hearts {
+            font-size: 2em;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="questionScreen">
+            <h1>Hey there! 🐻</h1>
+            <div class="bear">🧸</div>
+            <p class="question">Will you be my friend?</p>
+            <div class="buttons-container">
+                <div class="buttons">
+                    <button id="yesBtn">Yes! 💕</button>
+                    <button id="noBtn">No 😢</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="thankYouScreen" class="hidden">
+            <h1>Yay! 🎉</h1>
+            <div class="bear">🧸</div>
+            <p class="thank-you">Thank you, Bhalu! 🐻</p>
+            <p class="thank-you">Here's your friendship band!</p>
+            <div class="friendship-band"></div>
+            <p style="color: #666; margin-top: 20px;">We're friends forever now! 🤗</p>
+        </div>
+    </div>
+
+    <script>
+        const noBtn = document.getElementById('noBtn');
+        const yesBtn = document.getElementById('yesBtn');
+        const questionScreen = document.getElementById('questionScreen');
+        const thankYouScreen = document.getElementById('thankYouScreen');
+        const buttonsContainer = document.querySelector('.buttons-container');
+
+        let moveCount = 0;
+
+        function moveNoButton() {
+            moveCount++;
+            
+            const containerRect = buttonsContainer.getBoundingClientRect();
+            const btnRect = noBtn.getBoundingClientRect();
+            
+            // Calculate random position within the buttons container
+            const maxX = containerRect.width - btnRect.width;
+            const maxY = containerRect.height - btnRect.height;
+            
+            let randomX = Math.random() * maxX - (btnRect.left - containerRect.left);
+            let randomY = Math.random() * maxY - (btnRect.top - containerRect.top);
+            
+            // Make sure it moves a decent distance
+            if (Math.abs(randomX) < 50) randomX = randomX > 0 ? 100 : -100;
+            if (Math.abs(randomY) < 50) randomY = randomY > 0 ? 50 : -50;
+            
+            noBtn.style.transform = `translate(${randomX}px, ${randomY}px)`;
+            
+            // After 3 moves, make it move even more dramatically
+            if (moveCount > 3) {
+                noBtn.style.transform = `translate(${randomX * 1.5}px, ${randomY * 1.5}px)`;
+            }
+        }
+
+        // For desktop - mouseover
+        noBtn.addEventListener('mouseover', moveNoButton);
+        
+        // For mobile - touchstart
+        noBtn.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            moveNoButton();
+        });
+
+        // Prevent clicking the No button
+        noBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            return false;
+        });
+
+        yesBtn.addEventListener('click', () => {
+            questionScreen.classList.add('hidden');
+            thankYouScreen.classList.remove('hidden');
+        });
+    </script>
+</body>
+</html>
